@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrendBot AI | Premium Analytics</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg-dark:#050505;--glass-bg:rgba(20,20,25,0.85);--glass-border:rgba(255,255,255,0.08);--primary:#6366f1;--accent:#06b6d4;--success:#10b981;--danger:#ef4444;--text-main:#ffffff;--text-muted:#94a3b8;--radius:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background-color:var(--bg-dark);color:var(--text-main);overflow:hidden;height:100vh}
+.app-bg{position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 10% 10%,rgba(99,102,241,0.12),transparent 40%),radial-gradient(circle at 90% 90%,rgba(6,182,212,0.12),transparent 40%);z-index:-1;pointer-events:none}
+.glass{background:var(--glass-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border)}
+.glass-card{background:rgba(30,32,40,0.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:0 8px 32px rgba(0,0,0,0.2);transition:transform 0.2s ease,border-color 0.2s}
+.glass-card:hover{border-color:rgba(255,255,255,0.2)}
+.app-container{display:flex;flex-direction:column;height:100%}
+.header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.5rem;font-weight:700}
+.logo-icon{color:var(--primary);font-size:1.8rem}
+.logo-text span{color:var(--accent)}
+.header-stats{display:flex;gap:2rem}
+@media(max-width:768px){.header-stats{display:none}}
+.stat-item{display:flex;flex-direction:column;align-items:flex-end}
+.stat-item .label{font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.stat-item .value{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:0.9rem}
+.live-indicator{display:flex;align-items:center;gap:6px;background:rgba(16,185,129,0.1);color:var(--success);padding:5px 12px;border-radius:20px;font-size:0.8rem;border:1px solid rgba(16,185,129,0.2)}
+.live-indicator .dot{width:6px;height:6px;background:var(--success);border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:0.4}100%{opacity:1}}
+.dashboard-grid{display:flex;flex:1;overflow:hidden}
+.sidebar{width:260px;border-right:1px solid var(--glass-border);display:flex;flex-direction:column;padding:1.5rem;gap:2rem}
+.nav-menu{display:flex;flex-direction:column;gap:0.5rem}
+.nav-btn{background:transparent;border:none;color:var(--text-muted);padding:14px 16px;text-align:left;cursor:pointer;border-radius:10px;font-size:1rem;display:flex;align-items:center;gap:12px;transition:0.2s}
+.nav-btn:hover{background:rgba(255,255,255,0.05);color:white}
+.nav-btn.active{background:linear-gradient(90deg,rgba(99,102,241,0.15),transparent);color:var(--primary);border-left:3px solid var(--primary)}
+.main-content{flex:1;padding:2rem;overflow-y:auto;position:relative}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-bottom:2rem}
+.stat-box{padding:1.5rem;display:flex;align-items:center;gap:1.5rem}
+.icon-box{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.icon-box.blue{background:rgba(99,102,241,0.15);color:var(--primary)}
+.icon-box.green{background:rgba(16,185,129,0.15);color:var(--success)}
+.icon-box.red{background:rgba(239,68,68,0.15);color:var(--danger)}
+.icon-box.purple{background:rgba(168,85,247,0.15);color:#a855f7}
+.stat-label{font-size:0.8rem;color:var(--text-muted);margin-bottom:4px}
+.stat-num{font-size:1.4rem;font-weight:700;font-family:'JetBrains Mono'}
+.control-bar{padding:1.2rem;display:flex;flex-wrap:wrap;gap:15px;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.search-wrapper{position:relative;flex:1;min-width:250px}
+.search-wrapper i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--primary)}
+.search-wrapper input{width:100%;background:rgba(0,0,0,0.3);border:1px solid var(--glass-border);padding:12px 12px 12px 45px;border-radius:12px;color:white;font-size:1rem;outline:none;transition:0.3s}
+.search-wrapper input:focus{border-color:var(--primary);box-shadow:0 0 15px rgba(99,102,241,0.2)}
+.btn-primary{background:var(--primary);color:white;border:none;padding:12px 24px;border-radius:8px;font-weight:600;cursor:pointer;width:auto;display:inline-block;box-shadow:0 4px 15px rgba(99,102,241,0.3)}
+.full-width{width:100%}
+.coins-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem}
+.coin-card{padding:1.5rem;position:relative;cursor:pointer}
+.coin-header{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.coin-header img{width:40px;height:40px;border-radius:50%}
+.coin-price{font-size:1.6rem;font-weight:700;font-family:'JetBrains Mono';margin-bottom:0.5rem}
+.coin-change{font-weight:600;font-size:0.9rem}
+.positive{color:var(--success)}
+.negative{color:var(--danger)}
+.card-actions{margin-top:1.5rem;display:flex;gap:10px}
+.action-btn{flex:1;padding:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.05);color:var(--text-muted);border-radius:8px;cursor:pointer;transition:0.2s;font-size:0.9rem}
+.action-btn:hover{background:var(--primary);color:white;border-color:var(--primary)}
+/* CHATBOT */
+.chat-toggle-btn{position:fixed;bottom:30px;right:30px;width:60px;height:60px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(99,102,241,.5);cursor:pointer;z-index:999;border:none;color:white;font-size:1.5rem;transition:.3s}
+.chat-toggle-btn:hover{transform:scale(1.1)}
+.chat-window{position:fixed;bottom:100px;right:30px;width:350px;height:500px;background:#0f0f12;border:1px solid var(--glass-border);border-radius:20px;display:none;flex-direction:column;z-index:999;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:slideUp .3s cubic-bezier(.16,1,.3,1)}
+.chat-window.open{display:flex}
+.chat-header{padding:15px;background:rgba(99,102,241,.1);border-bottom:1px solid var(--glass-border);border-radius:20px 20px 0 0;display:flex;justify-content:space-between;align-items:center}
+.chat-messages{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.chat-msg{max-width:85%;padding:10px 14px;border-radius:12px;font-size:.9rem;line-height:1.4}
+.msg-bot{background:rgba(255,255,255,.05);align-self:flex-start;color:#e2e8f0;border-bottom-left-radius:2px}
+.msg-user{background:var(--primary);align-self:flex-end;color:white;border-bottom-right-radius:2px}
+.chat-input-area{padding:15px;border-top:1px solid var(--glass-border);display:flex;gap:10px}
+.chat-input{flex:1;background:rgba(255,255,255,.05);border:none;padding:10px;border-radius:8px;color:white;outline:none}
+.chat-send{background:var(--primary);border:none;width:36px;height:36px;border-radius:8px;color:white;cursor:pointer}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.tab-pane{display:none;animation:fadeUp 0.4s ease}
+.tab-pane.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:200;justify-content:center;align-items:center}
+.modal.show{display:flex}
+.modal-content{width:90%;max-width:700px;max-height:90vh;overflow-y:auto}
+.modal-header{padding:1.5rem;border-bottom:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.02)}
+.modal-body{padding:2rem}
+.close-modal{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.2rem}
+.chart-wrapper{position:relative;width:100%;height:400px}
+.trending-widget{margin-top:auto}
+.widget-title{font-size:0.8rem;color:var(--text-muted);margin-bottom:15px;text-transform:uppercase;letter-spacing:1px}
+.trending-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;cursor:pointer;transition:0.2s}
+.trending-item:hover{background:rgba(255,255,255,0.05)}
+.trending-item img{width:28px;height:28px;border-radius:50%}
+.t-rank{font-size:0.7rem;color:var(--text-muted)}
+.loading-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--bg-dark);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,0.1);border-top:3px solid var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:15px}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.portfolio-item{display:flex;justify-content:space-between;align-items:center;padding:15px;background:rgba(255,255,255,0.03);border-radius:10px;margin-bottom:10px}
+.p-coin{font-weight:700;color:var(--accent);font-size:1.1rem}
+.p-profit{font-family:'JetBrains Mono';font-weight:600}
+.delete-btn{background:rgba(239,68,68,0.1);color:var(--danger);border:1px solid rgba(239,68,68,0.2);width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:0.2s}
+.delete-btn:hover{background:var(--danger);color:white}
+.pred-badge{padding:5px 12px;border-radius:20px;font-size:0.85rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.bullish{background:rgba(16,185,129,0.2);color:var(--success);border:1px solid var(--success)}
+.bearish{background:rgba(239,68,68,0.2);color:var(--danger);border:1px solid var(--danger)}
+.neutral{background:rgba(148,163,184,0.2);color:#cbd5e1;border:1px solid #64748b}
+.form-group{margin-bottom:20px}.form-group label{display:block;margin-bottom:8px;color:var(--text-muted);font-size:0.9rem}.form-group input{width:100%;padding:12px;background:rgba(0,0,0,0.3);border:1px solid var(--glass-border);border-radius:8px;color:white;outline:none}
+</style>
+</head>
+<body>
+<div class="app-bg"></div>
+<div class="app-container">
+  <header class="header glass">
+    <div class="logo"><div class="logo-icon"><i class="fas fa-cube"></i></div><div class="logo-text">TrendBot <span>AI</span></div></div>
+    <div class="header-stats">
+      <div class="stat-item"><span class="label">Market Cap</span><span class="value" id="totalMarketCap">Loading...</span></div>
+      <div class="stat-item"><span class="label">24h Vol</span><span class="value" id="totalVolume">Loading...</span></div>
+      <div class="stat-item"><span class="label">BTC Dom</span><span class="value" id="btcDominance">Loading...</span></div>
+    </div>
+    <div class="live-indicator"><div class="dot"></div> System Online</div>
+  </header>
+  <div class="dashboard-grid">
+    <aside class="sidebar glass">
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="analysis"><i class="fas fa-chart-bar"></i> Analysis</button>
+        <button class="nav-btn" data-tab="predictions"><i class="fas fa-brain"></i> AI Forecast</button>
+        <button class="nav-btn" data-tab="portfolio"><i class="fas fa-wallet"></i> Portfolio</button>
+      </nav>
+      <div class="trending-widget"><div class="widget-title"><i class="fas fa-fire"></i> Trending Now</div><div id="trendingCryptos" class="trending-list"><div class="spinner" style="width:20px;height:20px"></div></div></div>
+    </aside>
+    <main class="main-content">
+      <div class="stats-grid">
+        <div class="glass-card stat-box"><div class="icon-box blue"><i class="fas fa-coins"></i></div><div><div class="stat-label">Active Coins</div><div class="stat-num" id="totalCoins">--</div></div></div>
+        <div class="glass-card stat-box"><div class="icon-box" id="sentimentIconBox"><i class="fas" id="sentimentIcon"></i></div><div><div class="stat-label">Market Sentiment</div><div class="stat-num" id="fearGreedIndex">--</div><div class="sub-text sentiment-text" style="font-size:0.8rem;color:var(--text-muted)">Neutral</div></div></div>
+        <div class="glass-card stat-box"><div class="icon-box purple"><i class="fas fa-bolt"></i></div><div><div class="stat-label">Top Gainer</div><div class="stat-num" id="topGainerName">--</div><div class="sub-text" id="topGainerValue">--</div></div></div>
+      </div>
+      <div id="analysisTab" class="tab-pane active">
+        <div class="glass-card control-bar"><div class="search-wrapper"><i class="fas fa-search"></i><input type="text" id="cryptoSearch" placeholder="Search coins (e.g. BTC)..."></div><div class="filters"><button id="refreshBtn" class="btn-primary"><i class="fas fa-sync-alt"></i> Refresh</button></div></div>
+        <div id="trendsDisplay" class="coins-grid"></div><div id="loadingState" class="loading-overlay"><div class="spinner"></div><p>Analyzing Market Data...</p></div>
+      </div>
+      <div id="predictionsTab" class="tab-pane">
+        <div class="glass-card"><div class="modal-header" style="border:none"><h2><i class="fas fa-robot"></i> AI Prediction Engine</h2><button id="runGlobalPrediction" class="btn-primary">Run Analysis</button></div><div id="predictionsList" style="padding:20px"><div style="padding:2rem;text-align:center;color:var(--text-muted)"><p>Select a coin from the Analysis tab or click "Run Analysis" above.</p></div></div></div>
+      </div>
+      <div id="portfolioTab" class="tab-pane">
+        <div class="glass-card"><div class="modal-header" style="border:none"><h2><i class="fas fa-briefcase"></i> My Holdings</h2><button onclick="window.trendBot.openPortfolioModal()" class="btn-primary"><i class="fas fa-plus"></i> Add Asset</button></div><div style="padding:0 2rem"><div style="margin-bottom:20px"><span style="color:var(--text-muted)">Total Balance</span><h1 id="portfolioTotalValue">$0.00</h1></div><div id="portfolioList" class="portfolio-list"></div></div></div>
+      </div>
+    </main>
+  </div>
+  
+  <button class="chat-toggle-btn" onclick="window.trendBot.toggleChat()"><i class="fas fa-comment-dots"></i></button>
+  <div class="chat-window" id="chatWidget">
+    <div class="chat-header">
+      <div style="display:flex;align-items:center;gap:10px"><i class="fas fa-robot"></i> <strong>TrendBot Assistant</strong></div>
+      <i class="fas fa-times" style="cursor:pointer" onclick="window.trendBot.toggleChat()"></i>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg msg-bot">Hello! I'm TrendBot. You can ask me to <strong>analyze prices</strong>, check <strong>market sentiment</strong>, or show your <strong>portfolio</strong>.</div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" class="chat-input" placeholder="Try 'Analyze BTC'..." onkeypress="if(event.key==='Enter') window.trendBot.sendChat()">
+      <button class="chat-send" onclick="window.trendBot.sendChat()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <div id="chartModal" class="modal"><div class="modal-content glass-card"><div class="modal-header"><h3 id="chartTitle">Chart Analysis</h3><button class="close-modal"><i class="fas fa-times"></i></button></div><div class="modal-body"><div class="chart-wrapper"><canvas id="mainChart"></canvas></div></div></div></div>
+  <div id="predictionModal" class="modal"><div class="modal-content glass-card modal-lg"><div class="modal-header"><h3>AI Analysis Report</h3><button class="close-modal"><i class="fas fa-times"></i></button></div><div class="modal-body" id="predictionContent"></div></div></div>
+  <div id="portfolioModal" class="modal"><div class="modal-content glass-card modal-sm"><div class="modal-header"><h3>Add Asset</h3><button class="close-modal"><i class="fas fa-times"></i></button></div><div class="modal-body"><form id="portfolioForm"><div class="form-group"><label>Coin Symbol</label><input type="text" id="pfCoin" placeholder="e.g. BTC" required></div><div class="form-group"><label>Amount Held</label><input type="number" id="pfAmount" step="any" placeholder="0.00" required></div><div class="form-group"><label>Buy Price ($)</label><input type="number" id="pfPrice" step="any" placeholder="0.00" required></div><button type="submit" class="btn-primary full-width">Add to Portfolio</button></form></div></div></div>
+</div>
+<script>
+class CacheManager{constructor(){this.cache=new Map;this.timestamps=new Map;this.maxSize=100;this.defaultTTL=3e5}set(e,t,a=this.defaultTTL){this.cache.size>=this.maxSize&&this.delete(this.cache.keys().next().value),this.cache.set(e,t),this.timestamps.set(e,Date.now()+a)}get(e){if(!this.cache.has(e))return null;if(Date.now()>this.timestamps.get(e))return this.delete(e),null;const t=this.cache.get(e);return this.cache.delete(e),this.cache.set(e,t),t}delete(e){this.cache.delete(e),this.timestamps.delete(e)}clear(){this.cache.clear(),this.timestamps.clear()}}window.CacheManager=CacheManager;
+class APIManager{constructor(){this.cache=new CacheManager;this.baseUrl="5000"===window.location.port?"":"http://localhost:5000"}async makeRequest({url:e,cacheKey:t,cacheTTL:a}){if(t){const r=this.cache.get(t);if(r)return r}try{const r=await fetch(`${this.baseUrl}${e}`);if(!r.ok)throw new Error("API Error");const s=await r.json();return t&&this.cache.set(t,s,a),s}catch(e){throw console.error("Fetch error:",e),e}}}window.APIManager=APIManager;
+class PredictionEngine{async generatePrediction(e,t){if(t.length<10)throw new Error("Insufficient data");const a=this.calculateRSI(t),r=this.calculateSMA(t,7),s=this.calculateSMA(t,25),n=this.analyzeTrend(r,s);let i=0;const o=[];a<30?(i+=25,o.push({type:"buy",strength:"Strong",reason:`RSI is Oversold (${a.toFixed(0)})`})):a>70?(i-=25,o.push({type:"sell",strength:"Strong",reason:`RSI is Overbought (${a.toFixed(0)})`})):a>50?i+=5:i-=5,"bullish"===n?(i+=30,o.push({type:"buy",strength:"Medium",reason:"Short-term trend crossed above long-term (Golden Cross)"})):"bearish"===n&&(i-=30,o.push({type:"sell",strength:"Medium",reason:"Short-term trend crossed below long-term (Death Cross)"}));const c=t[t.length-1],l=t[t.length-4];c>l?(i+=10,o.push({type:"buy",strength:"Weak",reason:"Positive momentum over last 3 days"})):(i-=10,o.push({type:"sell",strength:"Weak",reason:"Negative momentum over last 3 days"}));let d=Math.min(Math.abs(i)/65,.98),h=i>10?"bullish":i<-10?"bearish":"neutral";const u="bullish"===h?1:-1;return{direction:h,confidence:d,signals:o,targets:{moderate:c*(1+u*.05*d)}}}calculateRSI(e,t=14){if(e.length<t)return 50;let a=0,r=0;for(let s=e.length-t;s<e.length;s++){const n=e[s]-e[s-1];n>=0?a+=n:r+=Math.abs(n)}if(0===r)return 100;const s=a/r;return 100-100/(1+s)}calculateSMA(e,t){if(e.length<t)return 0;return e.slice(-t).reduce((e,t)=>e+t,0)/t}analyzeTrend(e,t){return e>t?"bullish":e<t?"bearish":"neutral"}}window.PredictionEngine=PredictionEngine;
+class TrendBot{constructor(){this.api=new window.APIManager,this.predictionEngine=new window.PredictionEngine,this.chartInstance=null,this.portfolio=JSON.parse(localStorage.getItem("trendbot_portfolio")||"[]"),this.coinsCache=[],this.init()}async init(){this.setupNavigation(),this.setupEventListeners(),await this.loadMarketData(),this.renderPortfolio(),this.loadTrendingWidget(),this.loadGlobalStats(),this.loadRealTopGainer()}setupEventListeners(){document.getElementById("refreshBtn")?.addEventListener("click",()=>this.loadMarketData()),document.getElementById("cryptoSearch")?.addEventListener("input",e=>this.handleSearch(e.target.value)),document.querySelectorAll(".close-modal").forEach(e=>{e.addEventListener("click",t=>{t.target.closest(".modal").classList.remove("show"),t.target.closest("#chartModal")||t.target.closest("#predictionModal")?this.loadMarketData():void 0})}),window.onclick=e=>{e.target.classList.contains("modal")&&e.target.classList.remove("show")},document.getElementById("portfolioForm")?.addEventListener("submit",e=>{e.preventDefault(),this.addToPortfolio()}),document.getElementById("runGlobalPrediction")?.addEventListener("click",()=>this.runGlobalAnalysis())}setupNavigation(){const e=document.querySelectorAll(".nav-btn");e.forEach(t=>{t.addEventListener("click",a=>{e.forEach(e=>e.classList.remove("active")),a.currentTarget.classList.add("active"),document.querySelectorAll(".tab-pane").forEach(e=>e.classList.remove("active")),document.getElementById(a.currentTarget.dataset.tab+"Tab")?.classList.add("active")})})}async loadMarketData(){const e=document.getElementById("loadingState"),t=document.getElementById("trendsDisplay");""===t.innerHTML&&(e.style.display="flex"),t.style.opacity="0.5";try{const a=await this.api.makeRequest({url:"/api/trends?limit=50"});a.success&&a.data&&(this.coinsCache=a.data,this.renderCoinGrid(a.data),this.renderPortfolio())}catch(e){console.error(e)}finally{e.style.display="none",t.style.opacity="1"}}async loadRealTopGainer(){try{const e=await this.api.makeRequest({url:"/api/gainers-losers"});e.success&&e.data.gainers.length&&(document.getElementById("topGainerName").innerText=e.data.gainers[0].symbol,document.getElementById("topGainerValue").innerHTML=`<span class="positive">+${e.data.gainers[0].change_24h.toFixed(2)}%</span>`)}catch(e){}}async loadTrendingWidget(){const e=document.getElementById("trendingCryptos");try{const t=await this.api.makeRequest({url:"/api/trending"});t.success&&t.data?e.innerHTML=t.data.slice(0,5).map((e,t)=>`<div class="trending-item" onclick="window.trendBot.openChart('${e.id}')"><div style="font-weight:bold;color:var(--accent);width:20px;">${t+1}</div><img src="${e.thumb}" alt="${e.symbol}"><div class="t-info"><div class="t-symbol">${e.symbol}</div><div class="t-rank">Rank #${e.market_cap_rank||"N/A"}</div></div></div>`).join(""):e.innerHTML="Unavailable"}catch(t){e.innerHTML="Unavailable"}}async loadGlobalStats(){try{const e=await this.api.makeRequest({url:"/api/global"});e.success&&(document.getElementById("totalCoins").innerText=e.data.active_cryptocurrencies,document.getElementById("totalMarketCap").innerText=this.formatCurrency(e.data.total_market_cap),document.getElementById("totalVolume").innerText=this.formatCurrency(e.data.total_volume),e.data.market_cap_percentage?.btc&&(document.getElementById("btcDominance").innerText=e.data.market_cap_percentage.btc.toFixed(1)+"%"));const t=await this.api.makeRequest({url:"/api/fear-greed"});if(t.success){const e=parseInt(t.data.value);document.getElementById("fearGreedIndex").innerText=e,document.querySelector(".sentiment-text").innerText=t.data.value_classification;const a=document.getElementById("sentimentIconBox"),r=document.getElementById("sentimentIcon");a.className="icon-box",r.className="fas",e>=55?(a.classList.add("green"),r.classList.add("fa-arrow-trend-up")):e<=45?(a.classList.add("red"),r.classList.add("fa-arrow-trend-down")):(a.classList.add("blue"),r.classList.add("fa-minus"))}}catch(e){}}renderCoinGrid(e){const t=document.getElementById("trendsDisplay");t&&(t.innerHTML=e.map(e=>`<div class="glass-card coin-card"><div class="coin-header"><img src="${e.image}" alt="${e.symbol}" onerror="this.src='https://via.placeholder.com/40'"><div><h3 style="font-size:1rem;margin-bottom:2px;">${e.name}</h3><span style="color:var(--text-muted);font-size:0.8rem;">${e.symbol}</span></div></div><div class="coin-price">$${e.price.toLocaleString()}</div><div class="coin-change ${e.change_24h>=0?"positive":"negative"}"><i class="fas fa-caret-${e.change_24h>=0?"up":"down"}"></i> ${Math.abs(e.change_24h).toFixed(2)}%</div><div class="card-actions"><button class="action-btn" onclick="window.trendBot.openChart('${e.id}')"><i class="fas fa-chart-area"></i> Chart</button><button class="action-btn" onclick="window.trendBot.openPrediction('${e.id}')"><i class="fas fa-brain"></i> Predict</button></div></div>`).join(""))}handleSearch(e){if(!e)return this.renderCoinGrid(this.coinsCache);const t=this.coinsCache.filter(t=>t.name.toLowerCase().includes(e.toLowerCase())||t.symbol.toLowerCase().includes(e.toLowerCase()));this.renderCoinGrid(t)}async openChart(e){document.getElementById("chartModal").classList.add("show");const t=this.coinsCache.find(t=>t.id===e);document.getElementById("chartTitle").innerText=`${t?t.name:e} Analysis`;const a=document.getElementById("mainChart");this.chartInstance&&(this.chartInstance.destroy(),this.chartInstance=null);try{const t=await this.api.makeRequest({url:`/api/chart/${e}?days=7`});if(t.success&&t.data.prices.length>0){const e=t.data.prices.map(e=>e.price),r=t.data.prices.map(e=>new Date(e.timestamp).toLocaleDateString()),s=a.getContext("2d").createLinearGradient(0,0,0,400);s.addColorStop(0,"rgba(99,102,241,0.5)"),s.addColorStop(1,"rgba(99,102,241,0)"),this.chartInstance=new Chart(a,{type:"line",data:{labels:r,datasets:[{label:"Price (USD)",data:e,borderColor:"#6366f1",backgroundColor:s,borderWidth:2,fill:!0,pointRadius:0,pointHitRadius:20,hoverRadius:6,tension:.4}]},options:{responsive:!0,maintainAspectRatio:!1,interaction:{mode:"index",intersect:!1},plugins:{legend:{display:!1}},scales:{x:{display:!1},y:{grid:{color:"rgba(255,255,255,0.05)"}}}}})}}catch(e){alert("Chart data unavailable.")}}async openPrediction(e){document.getElementById("predictionModal").classList.add("show"),document.getElementById("predictionContent").innerHTML='<div style="text-align:center;padding:40px;"><div class="spinner" style="margin:0 auto 20px;"></div><p>Running Neural Network Analysis...</p></div>';try{const t=await this.api.makeRequest({url:`/api/chart/${e}?days=30`});if(t.success&&this.predictionEngine){const a=t.data.prices.map(e=>e.price),r=await this.predictionEngine.generatePrediction(e,a),s="bullish"===r.direction,n=s?"bullish":"bearish"===r.direction?"bearish":"neutral";document.getElementById("predictionContent").innerHTML=`<div class="pred-header"><div><h2 style="margin-bottom:5px;">${e.toUpperCase()} Forecast</h2><span class="pred-badge ${n}">${r.direction.toUpperCase()}</span></div></div><div class="pred-stats"><div class="pred-stat-box"><div class="ps-label">AI Confidence</div><div class="ps-val" style="color:var(--accent)">${(100*r.confidence).toFixed(1)}%</div></div><div class="pred-stat-box"><div class="ps-label">7-Day Target</div><div class="ps-val">$${r.targets.moderate.toLocaleString(void 0,{maximumFractionDigits:2})}</div></div></div><div class="glass-card" style="padding:15px;background:rgba(0,0,0,0.2);"><h4 style="margin-bottom:10px;color:var(--text-muted);">Signals</h4><ul style="list-style:none;font-size:0.9rem;padding:0;">${r.signals.map(e=>`<li style="margin-bottom:10px;display:flex;gap:10px;"><i class="fas fa-check-circle" style="margin-top:3px;color:${"buy"===e.type?"var(--success)":"var(--danger)"}"></i> <div><strong style="color:${"buy"===e.type?"var(--success)":"var(--danger)"}">${e.strength}:</strong> ${e.reason}<div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">${this.getSignalExplanation(e.reason)}</div></div></li>`).join("")}</ul></div>`}}catch(e){document.getElementById("predictionContent").innerHTML="Analysis Failed"}}getSignalExplanation(e){return e.includes("RSI oversold")?"The price is lower than usual, suggesting a potential bounce.":e.includes("RSI overbought")?"The price has risen too fast and might dip soon.":e.includes("Golden Cross")?"The short-term trend has overtaken the long-term trend (Bullish).":e.includes("Death Cross")?"The short-term trend has fallen below the long-term trend (Bearish).":"Technical indicators suggest this trend direction."}async runGlobalAnalysis(){const e=document.getElementById("predictionsList");if(!e||!this.coinsCache.length)return alert("Wait for data.");e.innerHTML='<div style="text-align:center;padding:40px;"><div class="spinner" style="margin:0 auto 20px;"></div><p>Scanning Market...</p></div>';try{const t=[...this.coinsCache].sort((e,t)=>t.total_volume-e.total_volume).slice(0,3);e.innerHTML="",e.style.display="grid",e.style.gridTemplateColumns="repeat(auto-fit, minmax(280px, 1fr))",e.style.gap="20px";for(const a of t){const t=await this.api.makeRequest({url:`/api/chart/${a.id}?days=30`});if(t.success&&this.predictionEngine){const r=t.data.prices.map(e=>e.price),s=await this.predictionEngine.generatePrediction(a.id,r),n="bullish"===s.direction?"bullish":"bearish";e.insertAdjacentHTML("beforeend",`<div class="glass-card" style="padding:20px;"><div style="display:flex;justify-content:space-between;margin-bottom:15px;"><div style="display:flex;gap:10px;align-items:center;"><img src="${a.image}" style="width:32px;border-radius:50%;"><h3>${a.name}</h3></div><div class="pred-badge ${n}">${s.direction.toUpperCase()}</div></div><div>Target: $${s.targets.moderate.toLocaleString(void 0,{maximumFractionDigits:2})}</div></div>`)}await new Promise(e=>setTimeout(e,2e3))}}catch(t){e.innerHTML="Scan Failed"}}openPortfolioModal(){document.getElementById("portfolioModal").classList.add("show")}addToPortfolio(){const e=document.getElementById("pfCoin").value.toUpperCase(),t=parseFloat(document.getElementById("pfAmount").value),a=parseFloat(document.getElementById("pfPrice").value);e&&t&&a&&(this.portfolio.push({id:Date.now(),symbol:e,amount:t,price:a}),localStorage.setItem("trendbot_portfolio",JSON.stringify(this.portfolio)),this.renderPortfolio(),document.getElementById("portfolioModal").classList.remove("show"),document.getElementById("portfolioForm").reset())}deleteHolding(e){this.portfolio=this.portfolio.filter(t=>t.id!==e),localStorage.setItem("trendbot_portfolio",JSON.stringify(this.portfolio)),this.renderPortfolio()}renderPortfolio(){const e=document.getElementById("portfolioList");if(!this.portfolio.length)return e.innerHTML='<div class="empty-state" style="text-align:center;padding:20px;color:var(--text-muted);">No assets in portfolio</div>',void(document.getElementById("portfolioTotalValue").innerText="$0.00");let t=0;e.innerHTML=this.portfolio.map(e=>{const a=this.coinsCache.find(t=>t.symbol===e.symbol),r=a?a.price:e.price,s=r*e.amount;t+=s;const n=s-e.price*e.amount,i=n>=0?"positive":"negative";return`<div class="portfolio-item"><div><div class="p-coin">${e.symbol}</div><div style="font-size:0.8rem;color:var(--text-muted)">${e.amount} @ $${e.price}</div></div><div style="display:flex;align-items:center;gap:15px;"><div style="text-align:right;"><div class="p-val">$${s.toLocaleString(void 0,{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div class="p-profit ${i}">${n>=0?"+":""}${n.toFixed(2)}</div></div><button class="delete-btn" onclick="window.trendBot.deleteHolding(${e.id})"><i class="fas fa-trash"></i></button></div></div>`}).join(""),document.getElementById("portfolioTotalValue").innerText=this.formatCurrency(t)}formatCurrency(e){return e>=1e9?"$"+(e/1e9).toFixed(2)+"B":e>=1e6?"$"+(e/1e6).toFixed(2)+"M":"$"+e.toLocaleString()}
+toggleChat(){const e=document.getElementById("chatWidget");e.classList.toggle("open")}async sendChat(){const e=document.getElementById("chatInput"),t=document.getElementById("chatMessages"),a=e.value.trim();if(!a)return;this.addMsg("user",a),e.value="";const r=a.toLowerCase();let s="I can help with prices, predictions, market sentiment, and your portfolio. Try 'Analyze BTC'.";if(["hi","hello","hey"].some(e=>r.includes(e)))s="Hello! I'm TrendBot. Ask me to 'Analyze ETH' or 'Check market'.";else if(r.includes("price")||r.includes("predict")||r.includes("analyze")||r.includes("chart")){const e=this.coinsCache.find(e=>r.includes(e.symbol.toLowerCase())||r.includes(e.name.toLowerCase()));e?(s=`Opening analysis for ${e.name}...`,setTimeout(()=>r.includes("chart")?this.openChart(e.id):this.openPrediction(e.id),500)):s="I couldn't find that coin. Try 'Analyze BTC'."}else if(r.includes("market")||r.includes("fear")||r.includes("greed")){const e=document.querySelector(".sentiment-text")?.innerText||"Unavailable",t=document.getElementById("fearGreedIndex")?.innerText||"--";s=`The market is currently in **${e}** (Index: ${t}).`}else if(r.includes("portfolio")||r.includes("balance")){const e=document.getElementById("portfolioTotalValue")?.innerText||"$0.00";s=`Your total portfolio value is **${e}**.`}this.addMsg("bot",s)}addMsg(e,t){const a=document.getElementById("chatMessages"),r=document.createElement("div");r.className=`chat-msg msg-${e}`,r.innerHTML=t.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>"),a.appendChild(r),a.scrollTop=a.scrollHeight}}document.addEventListener("DOMContentLoaded",()=>{window.trendBot=new TrendBot});
+</script>
+</body>
+</html>
